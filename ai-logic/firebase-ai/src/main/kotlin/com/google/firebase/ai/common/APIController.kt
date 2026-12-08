@@ -16,9 +16,6 @@
 
 package com.google.firebase.ai.common
 
-import android.content.pm.PackageManager
-import android.content.pm.Signature
-import android.os.Build
 import android.util.Log
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
@@ -70,8 +67,6 @@ import io.ktor.http.contentType
 import io.ktor.http.withCharset
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.utils.io.charsets.Charset
-import java.security.MessageDigest
-import java.security.NoSuchAlgorithmException
 import kotlin.math.max
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -146,7 +141,7 @@ internal constructor(
 
   private val model = fullModelName(model)
   private val appPackageName by lazy { firebaseApp.applicationContext.packageName }
-  private val appSigningCertFingerprint by lazy { getSigningCertFingerprint() }
+  private val appSigningCertFingerprint: String? by lazy { firebaseApp.options?.androidCert }
 
   private val client =
     HttpClient(httpEngine) {
@@ -342,64 +337,6 @@ internal constructor(
 
           flow.collect { send(it) }
         }
-    }
-  }
-
-  @OptIn(ExperimentalStdlibApi::class)
-  private fun getSigningCertFingerprint(): String? {
-    val signature = getCurrentSignature() ?: return null
-    try {
-      val messageDigest = MessageDigest.getInstance("SHA-1")
-      val digest = messageDigest.digest(signature.toByteArray())
-      return digest.toHexString(HexFormat.UpperCase)
-    } catch (e: NoSuchAlgorithmException) {
-      Log.w(TAG, "No support for SHA-1 algorithm found.", e)
-      return null
-    }
-  }
-
-  @Suppress("DEPRECATION")
-  private fun getCurrentSignature(): Signature? {
-    val packageName = firebaseApp.applicationContext.packageName
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
-      val packageInfo =
-        try {
-          firebaseApp.applicationContext.packageManager.getPackageInfo(
-            packageName,
-            PackageManager.GET_SIGNATURES
-          )
-        } catch (e: PackageManager.NameNotFoundException) {
-          Log.d(TAG, "PackageManager couldn't find the package \"$packageName\"")
-          return null
-        }
-      val signatures = packageInfo?.signatures ?: return null
-      if (signatures.size > 1) {
-        Log.d(
-          TAG,
-          "Multiple certificates found. On Android < P, certificate order is non-deterministic; an rotated/old cert may be used."
-        )
-      }
-      return signatures.firstOrNull()
-    }
-    val packageInfo =
-      try {
-        firebaseApp.applicationContext.packageManager.getPackageInfo(
-          packageName,
-          PackageManager.GET_SIGNING_CERTIFICATES
-        )
-      } catch (e: PackageManager.NameNotFoundException) {
-        Log.d(TAG, "PackageManager couldn't find the package \"$packageName\"")
-        return null
-      }
-    val signingInfo = packageInfo?.signingInfo ?: return null
-    if (signingInfo.hasMultipleSigners()) {
-      Log.d(TAG, "App has been signed with multiple certificates. Defaulting to the first one")
-      return signingInfo.apkContentsSigners.first()
-    } else {
-      // The `signingCertificateHistory` contains a sorted list of certificates used to sign this
-      // artifact, with the original one first, and once it's rotated, the current one is added at
-      // the end of the list. See the method's refdocs for more info.
-      return signingInfo.signingCertificateHistory.lastOrNull()
     }
   }
 

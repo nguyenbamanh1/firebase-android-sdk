@@ -39,6 +39,7 @@ public final class FirebaseOptions {
   private static final String PROJECT_ID_RESOURCE_NAME = "project_id";
   private static final String RECAPTCHA_SITE_KEY_RESOURCE_NAME = "recaptcha_site_key";
   private static final String STORAGE_BUCKET_RESOURCE_NAME = "google_storage_bucket";
+  private static final String ANDROID_CERT_RESOURCE_NAME = "firebase_android_cert";
 
   private final String apiKey;
   private final String applicationId;
@@ -48,6 +49,7 @@ public final class FirebaseOptions {
   private final String storageBucket;
   private final String recaptchaSiteKey;
   private final String projectId;
+  private final String androidCert;
 
   /** Builder for constructing FirebaseOptions. */
   public static final class Builder {
@@ -59,6 +61,7 @@ public final class FirebaseOptions {
     private String storageBucket;
     private String recaptchaSiteKey;
     private String projectId;
+    private String androidCert;
 
     /** Constructs an empty builder. */
     public Builder() {}
@@ -78,6 +81,7 @@ public final class FirebaseOptions {
       storageBucket = options.storageBucket;
       recaptchaSiteKey = options.recaptchaSiteKey;
       projectId = options.projectId;
+      androidCert = options.androidCert;
     }
 
     @NonNull
@@ -136,6 +140,15 @@ public final class FirebaseOptions {
       return this;
     }
 
+    /**
+     * Sets the SHA-1 certificate fingerprint to send in the {@code X-Android-Cert} header.
+     */
+    @NonNull
+    public Builder setAndroidCert(@Nullable String androidCert) {
+      this.androidCert = androidCert;
+      return this;
+    }
+
     @NonNull
     public FirebaseOptions build() {
       return new FirebaseOptions(
@@ -146,7 +159,8 @@ public final class FirebaseOptions {
           gcmSenderId,
           storageBucket,
           recaptchaSiteKey,
-          projectId);
+          projectId,
+          androidCert);
     }
   }
 
@@ -158,7 +172,8 @@ public final class FirebaseOptions {
       @Nullable String gcmSenderId,
       @Nullable String storageBucket,
       @Nullable String recaptchaSiteKey,
-      @Nullable String projectId) {
+      @Nullable String projectId,
+      @Nullable String androidCert) {
     Preconditions.checkState(!isEmptyOrWhitespace(applicationId), "ApplicationId must be set.");
     this.applicationId = applicationId;
     this.apiKey = apiKey;
@@ -168,6 +183,7 @@ public final class FirebaseOptions {
     this.storageBucket = storageBucket;
     this.recaptchaSiteKey = recaptchaSiteKey;
     this.projectId = projectId;
+    this.androidCert = androidCert;
   }
 
   /**
@@ -190,7 +206,8 @@ public final class FirebaseOptions {
         reader.getString(GCM_SENDER_ID_RESOURCE_NAME),
         reader.getString(STORAGE_BUCKET_RESOURCE_NAME),
         reader.getString(RECAPTCHA_SITE_KEY_RESOURCE_NAME),
-        reader.getString(PROJECT_ID_RESOURCE_NAME));
+        reader.getString(PROJECT_ID_RESOURCE_NAME),
+        reader.getString(ANDROID_CERT_RESOURCE_NAME));
   }
 
   /**
@@ -247,6 +264,15 @@ public final class FirebaseOptions {
     return projectId;
   }
 
+  /**
+   * The SHA-1 certificate fingerprint to send in the {@code X-Android-Cert} header, or null if not
+   * configured.
+   */
+  @Nullable
+  public String getAndroidCert() {
+    return androidCert;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof FirebaseOptions)) {
@@ -260,7 +286,8 @@ public final class FirebaseOptions {
         && Objects.equals(gcmSenderId, other.gcmSenderId)
         && Objects.equals(storageBucket, other.storageBucket)
         && Objects.equals(recaptchaSiteKey, other.recaptchaSiteKey)
-        && Objects.equals(projectId, other.projectId);
+        && Objects.equals(projectId, other.projectId)
+        && Objects.equals(androidCert, other.androidCert);
   }
 
   @Override
@@ -273,7 +300,8 @@ public final class FirebaseOptions {
         gcmSenderId,
         storageBucket,
         recaptchaSiteKey,
-        projectId);
+        projectId,
+        androidCert);
   }
 
   @Override
@@ -286,6 +314,7 @@ public final class FirebaseOptions {
         .add("storageBucket", storageBucket)
         .add("recaptchaSiteKey", recaptchaSiteKey)
         .add("projectId", projectId)
+        .add("androidCert", androidCert)
         .toString();
   }
 }

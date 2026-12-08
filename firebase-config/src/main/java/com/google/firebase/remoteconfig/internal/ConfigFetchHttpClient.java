@@ -40,15 +40,13 @@ import static java.util.concurrent.TimeUnit.SECONDS;
 
 import android.content.Context;
 import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.os.Build;
 import android.util.Log;
 import androidx.annotation.Keep;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.core.content.pm.PackageInfoCompat;
-import com.google.android.gms.common.util.AndroidUtilsLight;
-import com.google.android.gms.common.util.Hex;
 import com.google.firebase.remoteconfig.BuildConfig;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigClientException;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigException;
@@ -94,6 +92,7 @@ public class ConfigFetchHttpClient {
   private final String apiKey;
   private final String projectNumber;
   private final String namespace;
+  @Nullable private final String androidCert;
   private final long connectTimeoutInSeconds;
   private final long readTimeoutInSeconds;
 
@@ -108,11 +107,31 @@ public class ConfigFetchHttpClient {
       String namespace,
       long connectTimeoutInSeconds,
       long readTimeoutInSeconds) {
+    this(
+        context,
+        appId,
+        apiKey,
+        namespace,
+        /* androidCert= */ null,
+        connectTimeoutInSeconds,
+        readTimeoutInSeconds);
+  }
+
+  /** Creates a client for {@link #fetch}ing data from the Firebase Remote Config server. */
+  public ConfigFetchHttpClient(
+      Context context,
+      String appId,
+      String apiKey,
+      String namespace,
+      @Nullable String androidCert,
+      long connectTimeoutInSeconds,
+      long readTimeoutInSeconds) {
     this.context = context;
     this.appId = appId;
     this.apiKey = apiKey;
     this.projectNumber = extractProjectNumberFromAppId(appId);
     this.namespace = namespace;
+    this.androidCert = androidCert;
     this.connectTimeoutInSeconds = connectTimeoutInSeconds;
     this.readTimeoutInSeconds = readTimeoutInSeconds;
   }
@@ -259,7 +278,7 @@ public class ConfigFetchHttpClient {
 
     // Headers required for Android API Key Restrictions.
     urlConnection.setRequestProperty(X_ANDROID_PACKAGE_HEADER, context.getPackageName());
-    urlConnection.setRequestProperty(X_ANDROID_CERT_HEADER, getFingerprintHashForPackage());
+    urlConnection.setRequestProperty(X_ANDROID_CERT_HEADER, androidCert);
 
     // Header to denote request is retryable on the server.
     urlConnection.setRequestProperty(X_GOOGLE_GFE_CAN_RETRY, "yes");
@@ -277,25 +296,6 @@ public class ConfigFetchHttpClient {
       HttpURLConnection urlConnection, Map<String, String> customHeaders) {
     for (Map.Entry<String, String> customHeaderEntry : customHeaders.entrySet()) {
       urlConnection.setRequestProperty(customHeaderEntry.getKey(), customHeaderEntry.getValue());
-    }
-  }
-
-  /** Gets the Android package's SHA-1 fingerprint. */
-  private String getFingerprintHashForPackage() {
-    byte[] hash;
-
-    try {
-      hash = AndroidUtilsLight.getPackageCertificateHashBytes(context, context.getPackageName());
-
-      if (hash == null) {
-        Log.e(TAG, "Could not get fingerprint hash for package: " + context.getPackageName());
-        return null;
-      } else {
-        return Hex.bytesToStringUppercase(hash, /* zeroTerminated= */ false);
-      }
-    } catch (PackageManager.NameNotFoundException e) {
-      Log.e(TAG, "No such package: " + context.getPackageName(), e);
-      return null;
     }
   }
 

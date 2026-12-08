@@ -19,7 +19,6 @@ import static com.google.android.gms.common.internal.Preconditions.checkArgument
 import static com.google.firebase.installations.BuildConfig.VERSION_NAME;
 
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.net.TrafficStats;
 import android.text.TextUtils;
 import android.util.JsonReader;
@@ -27,8 +26,6 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
-import com.google.android.gms.common.util.AndroidUtilsLight;
-import com.google.android.gms.common.util.Hex;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.heartbeatinfo.HeartBeatController;
 import com.google.firebase.inject.Provider;
@@ -114,12 +111,21 @@ public class FirebaseInstallationServiceClient {
 
   private final Context context;
   private final Provider<HeartBeatController> heartBeatProvider;
+  @Nullable private final String androidCert;
   private final RequestLimiter requestLimiter;
 
   public FirebaseInstallationServiceClient(
       @NonNull Context context, @NonNull Provider<HeartBeatController> heartBeatProvider) {
+    this(context, heartBeatProvider, /* androidCert= */ null);
+  }
+
+  public FirebaseInstallationServiceClient(
+      @NonNull Context context,
+      @NonNull Provider<HeartBeatController> heartBeatProvider,
+      @Nullable String androidCert) {
     this.context = context;
     this.heartBeatProvider = heartBeatProvider;
+    this.androidCert = androidCert;
     this.requestLimiter = new RequestLimiter();
   }
 
@@ -513,7 +519,7 @@ public class FirebaseInstallationServiceClient {
         Log.w(TAG, "Failed to get heartbeats header", e);
       }
     }
-    httpURLConnection.addRequestProperty(X_ANDROID_CERT_HEADER_KEY, getFingerprintHashForPackage());
+    httpURLConnection.addRequestProperty(X_ANDROID_CERT_HEADER_KEY, androidCert);
     httpURLConnection.addRequestProperty(API_KEY_HEADER, apiKey);
     return httpURLConnection;
   }
@@ -591,25 +597,6 @@ public class FirebaseInstallationServiceClient {
     inputStream.close();
 
     return builder.setResponseCode(TokenResult.ResponseCode.OK).build();
-  }
-
-  /** Gets the Android package's SHA-1 fingerprint. */
-  private String getFingerprintHashForPackage() {
-    byte[] hash;
-
-    try {
-      hash = AndroidUtilsLight.getPackageCertificateHashBytes(context, context.getPackageName());
-
-      if (hash == null) {
-        Log.e(TAG, "Could not get fingerprint hash for package: " + context.getPackageName());
-        return null;
-      } else {
-        return Hex.bytesToStringUppercase(hash, /* zeroTerminated= */ false);
-      }
-    } catch (PackageManager.NameNotFoundException e) {
-      Log.e(TAG, "No such package: " + context.getPackageName(), e);
-      return null;
-    }
   }
 
   /**

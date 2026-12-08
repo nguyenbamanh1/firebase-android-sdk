@@ -104,15 +104,13 @@ dependencies {
     exclude(group = "com.google.firebase", module = "firebase-common")
     exclude(group = "com.google.firebase", module = "firebase-components")
   }
-  api(libs.firebase.common)
+  api(project(":firebase-common"))
   api(libs.firebase.components)
   api("com.google.firebase:firebase-datatransport:21.0.0") {
     exclude(group = "com.google.firebase", module = "firebase-common")
     exclude(group = "com.google.firebase", module = "firebase-components")
   }
-  api("com.google.firebase:firebase-installations:20.0.0") {
-    exclude(group = "com.google.firebase", module = "firebase-common-ktx")
-  }
+  api(project(":firebase-installations"))
   api("com.google.firebase:firebase-installations-interop:18.0.0")
   api("com.google.firebase:firebase-measurement-connector:18.0.2") {
     exclude(group = "com.google.firebase", module = "firebase-common")

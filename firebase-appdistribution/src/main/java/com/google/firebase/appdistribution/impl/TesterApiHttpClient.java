@@ -16,10 +16,7 @@ package com.google.firebase.appdistribution.impl;
 
 import android.content.ContentResolver;
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.net.Uri;
-import com.google.android.gms.common.util.AndroidUtilsLight;
-import com.google.android.gms.common.util.Hex;
 import com.google.firebase.FirebaseOptions;
 import com.google.firebase.appdistribution.FirebaseAppDistributionException;
 import com.google.firebase.appdistribution.FirebaseAppDistributionException.Status;
@@ -237,7 +234,7 @@ class TesterApiHttpClient {
     httpsURLConnection.addRequestProperty(
         X_ANDROID_PACKAGE_HEADER_KEY, applicationContext.getPackageName());
     httpsURLConnection.addRequestProperty(
-        X_ANDROID_CERT_HEADER_KEY, getFingerprintHashForPackage());
+        X_ANDROID_CERT_HEADER_KEY, firebaseOptions.getAndroidCert());
     httpsURLConnection.addRequestProperty(
         X_CLIENT_VERSION_HEADER_KEY, String.format("android-sdk/%s", BuildConfig.VERSION_NAME));
     return httpsURLConnection;
@@ -298,34 +295,6 @@ class TesterApiHttpClient {
     int length;
     while ((length = is.read(buffer)) != -1) {
       os.write(buffer, 0, length);
-    }
-  }
-
-  /** Gets the Android package's SHA-1 fingerprint. */
-  private String getFingerprintHashForPackage() {
-    byte[] hash;
-
-    try {
-      hash =
-          AndroidUtilsLight.getPackageCertificateHashBytes(
-              applicationContext, applicationContext.getPackageName());
-
-      if (hash == null) {
-        LogWrapper.e(
-            TAG,
-            "Could not get fingerprint hash for X-Android-Cert header. Package is not signed: "
-                + applicationContext.getPackageName());
-        return null;
-      } else {
-        return Hex.bytesToStringUppercase(hash, /* zeroTerminated= */ false);
-      }
-    } catch (PackageManager.NameNotFoundException e) {
-      LogWrapper.e(
-          TAG,
-          "Could not get fingerprint hash for X-Android-Cert header. No such package: "
-              + applicationContext.getPackageName(),
-          e);
-      return null;
     }
   }
 }

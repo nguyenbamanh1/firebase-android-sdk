@@ -137,7 +137,9 @@ public class FirebaseInstallations implements FirebaseInstallationsApi {
         networkExecutor,
         firebaseApp,
         new FirebaseInstallationServiceClient(
-            firebaseApp.getApplicationContext(), heartBeatProvider),
+            firebaseApp.getApplicationContext(),
+            heartBeatProvider,
+            firebaseApp.getOptions().getAndroidCert()),
         new PersistedInstallation(firebaseApp),
         Utils.getInstance(),
         new Lazy<>(() -> new IidStore(firebaseApp)),

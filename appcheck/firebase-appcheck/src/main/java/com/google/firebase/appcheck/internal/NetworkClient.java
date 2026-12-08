@@ -17,13 +17,11 @@ package com.google.firebase.appcheck.internal;
 import static com.google.android.gms.common.internal.Preconditions.checkNotNull;
 
 import android.content.Context;
-import android.content.pm.PackageManager.NameNotFoundException;
 import android.util.Log;
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
-import com.google.android.gms.common.util.AndroidUtilsLight;
-import com.google.android.gms.common.util.Hex;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseException;
@@ -70,6 +68,7 @@ public class NetworkClient {
   private final String apiKey;
   private final String appId;
   private final String projectId;
+  @Nullable private final String androidCert;
   private final Provider<HeartBeatController> heartBeatControllerProvider;
 
   @Retention(RetentionPolicy.SOURCE)
@@ -104,6 +103,7 @@ public class NetworkClient {
     if (projectId == null) {
       throw new IllegalArgumentException("FirebaseOptions#getProjectId cannot be null.");
     }
+    this.androidCert = firebaseOptions.getAndroidCert();
     this.heartBeatControllerProvider = heartBeatControllerProvider;
   }
 
@@ -172,7 +172,7 @@ public class NetworkClient {
 
       // Headers for Android API key restrictions.
       urlConnection.setRequestProperty(X_ANDROID_PACKAGE, context.getPackageName());
-      urlConnection.setRequestProperty(X_ANDROID_CERT, getFingerprintHashForPackage());
+      urlConnection.setRequestProperty(X_ANDROID_CERT, androidCert);
 
       try (OutputStream out =
           new BufferedOutputStream(urlConnection.getOutputStream(), requestBytes.length)) {
@@ -223,23 +223,6 @@ public class NetworkClient {
         return null;
       }
     } else {
-      return null;
-    }
-  }
-
-  /** Gets the Android package's SHA-1 fingerprint. */
-  private String getFingerprintHashForPackage() {
-    byte[] hash;
-
-    try {
-      hash = AndroidUtilsLight.getPackageCertificateHashBytes(context, context.getPackageName());
-      if (hash == null) {
-        Log.e(TAG, "Could not get fingerprint hash for package: " + context.getPackageName());
-        return null;
-      }
-      return Hex.bytesToStringUppercase(hash, /* zeroTerminated= */ false);
-    } catch (NameNotFoundException e) {
-      Log.e(TAG, "No such package: " + context.getPackageName(), e);
       return null;
     }
   }

@@ -26,7 +26,6 @@ import static com.google.firebase.appcheck.internal.NetworkClient.X_FIREBASE_CLI
 import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
@@ -59,11 +58,13 @@ public class NetworkClientTest {
   private static final String API_KEY = "apiKey";
   private static final String APP_ID = "appId";
   private static final String PROJECT_ID = "projectId";
+  private static final String ANDROID_CERT = "AABBCCDD11223344556677889900AABBCCDD1122";
   private static final FirebaseOptions FIREBASE_OPTIONS =
       new FirebaseOptions.Builder()
           .setApiKey(API_KEY)
           .setApplicationId(APP_ID)
           .setProjectId(PROJECT_ID)
+          .setAndroidCert(ANDROID_CERT)
           .build();
   private static final String DEBUG_EXPECTED_URL =
       "https://firebaseappcheck.googleapis.com/v1/projects/projectId/apps/appId:exchangeDebugToken?key=apiKey";
@@ -324,7 +325,7 @@ public class NetworkClientTest {
     verify(mockHttpUrlConnection)
         .setRequestProperty(
             X_ANDROID_PACKAGE, ApplicationProvider.getApplicationContext().getPackageName());
-    verify(mockHttpUrlConnection).setRequestProperty(eq(X_ANDROID_CERT), any());
+    verify(mockHttpUrlConnection).setRequestProperty(X_ANDROID_CERT, ANDROID_CERT);
   }
 
   private static JSONObject createAttestationResponse() throws Exception {

@@ -64,7 +64,7 @@ dependencies {
     exclude(group = "com.google.firebase", module = "firebase-common")
     exclude(group = "com.google.firebase", module = "firebase-components")
   }
-  api(libs.firebase.common)
+  api(project(":firebase-common"))
   api(libs.firebase.components)
   api("com.google.firebase:firebase-installations-interop:18.0.0") {
     exclude(group = "com.google.firebase", module = "firebase-common")
@@ -80,11 +80,7 @@ dependencies {
 
   compileOnly(libs.autovalue.annotations)
 
-  runtimeOnly("com.google.firebase:firebase-installations:20.0.0") {
-    exclude(group = "com.google.firebase", module = "firebase-common")
-    exclude(group = "com.google.firebase", module = "firebase-common-ktx")
-    exclude(group = "com.google.firebase", module = "firebase-components")
-  }
+  runtimeOnly(project(":firebase-installations"))
 
   annotationProcessor("com.google.auto.value:auto-value:1.6.5")
   annotationProcessor(libs.dagger.compiler)

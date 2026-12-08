@@ -21,6 +21,7 @@ import android.content.pm.PackageManager
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseOptions
 import com.google.firebase.ai.common.APIController
 import com.google.firebase.ai.common.JSON
 import com.google.firebase.ai.common.util.TEST_MODEL_NAME
@@ -236,8 +237,58 @@ internal class GenerativeModelTesting {
 
     val headers = mockEngine.requestHistory.first().headers
     headers["X-Android-Package"] shouldBe "com.test.app"
-    // X-Android-Cert will be empty because Robolectric doesn't provide signatures by default
+    // X-Android-Cert will be empty because androidCert is not configured in FirebaseOptions
     headers["X-Android-Cert"] shouldBe ""
+  }
+
+  @Test
+  fun `X-Android-Cert uses androidCert from FirebaseOptions`() = doBlocking {
+    val mockEngine = MockEngine {
+      respond(
+        generateContentResponseAsJsonString("text response"),
+        HttpStatusCode.OK,
+        headersOf(HttpHeaders.ContentType, "application/json")
+      )
+    }
+
+    val mockContext = Mockito.mock(Context::class.java)
+    Mockito.`when`(mockContext.packageName).thenReturn("com.test.app")
+
+    val options =
+      FirebaseOptions.Builder()
+        .setApiKey("super_cool_test_key")
+        .setApplicationId(TEST_APP_ID)
+        .setAndroidCert("AABBCCDD11223344556677889900AABBCCDD1122")
+        .build()
+
+    val mockApp = Mockito.mock(FirebaseApp::class.java)
+    Mockito.`when`(mockApp.applicationContext).thenReturn(mockContext)
+    Mockito.`when`(mockApp.options).thenReturn(options)
+
+    val apiController =
+      APIController(
+        "super_cool_test_key",
+        TEST_MODEL_NAME,
+        RequestOptions(),
+        mockEngine,
+        TEST_CLIENT_ID,
+        mockApp,
+        TEST_VERSION,
+        TEST_APP_ID,
+        null,
+      )
+
+    val generativeModel =
+      GenerativeModel(
+        actualModel = CloudGenerativeModelProvider(TEST_MODEL_NAME, controller = apiController),
+        requestOptions = RequestOptions()
+      )
+
+    withTimeout(5.seconds) { generativeModel.generateContent("my test prompt") }
+
+    val headers = mockEngine.requestHistory.first().headers
+    headers["X-Android-Package"] shouldBe "com.test.app"
+    headers["X-Android-Cert"] shouldBe "AABBCCDD11223344556677889900AABBCCDD1122"
   }
 
   @Test

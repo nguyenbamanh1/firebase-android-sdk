@@ -261,6 +261,7 @@ public class RemoteConfigComponent implements FirebaseRemoteConfigInterop {
         appId,
         apiKey,
         namespace,
+        firebaseApp.getOptions().getAndroidCert(),
         /* connectTimeoutInSeconds= */ sharedPrefsClient.getFetchTimeoutInSeconds(),
         /* readTimeoutInSeconds= */ sharedPrefsClient.getFetchTimeoutInSeconds());
   }

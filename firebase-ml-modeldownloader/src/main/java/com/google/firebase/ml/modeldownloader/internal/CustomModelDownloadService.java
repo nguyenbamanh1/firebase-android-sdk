@@ -15,15 +15,12 @@
 package com.google.firebase.ml.modeldownloader.internal;
 
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.text.TextUtils;
 import android.util.JsonReader;
 import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
-import com.google.android.gms.common.util.AndroidUtilsLight;
-import com.google.android.gms.common.util.Hex;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.FirebaseOptions;
@@ -107,7 +104,7 @@ public class CustomModelDownloadService {
     this.context = context;
     firebaseInstallations = installationsApi;
     apiKey = options.getApiKey();
-    fingerprintHashForPackage = getFingerprintHashForPackage(context);
+    fingerprintHashForPackage = options.getAndroidCert();
     this.blockingExecutor = blockingExecutor;
     this.eventLogger = eventLogger;
     this.modelFactory = modelFactory;
@@ -458,25 +455,5 @@ public class CustomModelDownloadService {
       }
     }
     return errorStreamString;
-  }
-
-  /** Gets the Android package's SHA-1 fingerprint. */
-  @Nullable
-  private static String getFingerprintHashForPackage(Context context) {
-    byte[] hash;
-
-    try {
-      hash = AndroidUtilsLight.getPackageCertificateHashBytes(context, context.getPackageName());
-
-      if (hash == null) {
-        Log.e(TAG, "Could not get fingerprint hash for package: " + context.getPackageName());
-        return null;
-      } else {
-        return Hex.bytesToStringUppercase(hash, /* zeroTerminated= */ false);
-      }
-    } catch (PackageManager.NameNotFoundException e) {
-      Log.e(TAG, "No such package: " + context.getPackageName(), e);
-      return null;
-    }
   }
 }

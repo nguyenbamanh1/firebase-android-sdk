@@ -51,6 +51,7 @@ public class TesterApiHttpClientTest {
   private static final String TEST_API_KEY = "AIzaSyabcdefghijklmnopqrstuvwxyz1234567";
   private static final String TEST_APP_ID_1 = "1:123456789:android:abcdef";
   private static final String TEST_PROJECT_ID = "project-id";
+  private static final String TEST_ANDROID_CERT = "AABBCCDD11223344556677889900AABBCCDD1122";
   private static final String TEST_AUTH_TOKEN = "fad.auth.token";
   private static final String INVALID_RESPONSE = "InvalidResponse";
   private static final String TEST_PATH = "some/url/path";
@@ -75,6 +76,7 @@ public class TesterApiHttpClientTest {
                 .setApplicationId(TEST_APP_ID_1)
                 .setProjectId(TEST_PROJECT_ID)
                 .setApiKey(TEST_API_KEY)
+                .setAndroidCert(TEST_ANDROID_CERT)
                 .build());
 
     when(mockHttpsURLConnectionFactory.openConnection(TEST_URL)).thenReturn(mockHttpsURLConnection);
@@ -97,6 +99,7 @@ public class TesterApiHttpClientTest {
 
     assertThat(Iterators.getOnlyElement(responseBody.keys())).isEqualTo("fieldName");
     assertThat(responseBody.getString("fieldName")).isEqualTo("fieldValue");
+    verify(mockHttpsURLConnection).addRequestProperty("X-Android-Cert", TEST_ANDROID_CERT);
     verify(mockHttpsURLConnection).disconnect();
   }
 

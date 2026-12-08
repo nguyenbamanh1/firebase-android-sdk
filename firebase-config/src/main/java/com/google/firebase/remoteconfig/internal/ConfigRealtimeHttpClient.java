@@ -21,16 +21,13 @@ import static java.util.concurrent.TimeUnit.MINUTES;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.os.Build;
 import android.util.Log;
 import androidx.annotation.GuardedBy;
 import androidx.annotation.NonNull;
 import androidx.annotation.VisibleForTesting;
-import com.google.android.gms.common.util.AndroidUtilsLight;
 import com.google.android.gms.common.util.Clock;
 import com.google.android.gms.common.util.DefaultClock;
-import com.google.android.gms.common.util.Hex;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.FirebaseApp;
@@ -188,26 +185,6 @@ public class ConfigRealtimeHttpClient {
     return matcher.matches() ? matcher.group(1) : null;
   }
 
-  /** Gets the Android package's SHA-1 fingerprint. */
-  private String getFingerprintHashForPackage() {
-    byte[] hash;
-
-    try {
-      hash =
-          AndroidUtilsLight.getPackageCertificateHashBytes(
-              this.context, this.context.getPackageName());
-      if (hash == null) {
-        Log.e(TAG, "Could not get fingerprint hash for package: " + this.context.getPackageName());
-        return null;
-      } else {
-        return Hex.bytesToStringUppercase(hash, /* zeroTerminated= */ false);
-      }
-    } catch (PackageManager.NameNotFoundException e) {
-      Log.i(TAG, "No such package: " + this.context.getPackageName());
-      return null;
-    }
-  }
-
   private void setCommonRequestHeaders(HttpURLConnection httpURLConnection, String authToken) {
     // Auth token
     httpURLConnection.setRequestProperty(INSTALLATIONS_AUTH_TOKEN_HEADER, authToken);
@@ -217,7 +194,8 @@ public class ConfigRealtimeHttpClient {
 
     // Headers required for Android API Key Restrictions.
     httpURLConnection.setRequestProperty(X_ANDROID_PACKAGE_HEADER, context.getPackageName());
-    httpURLConnection.setRequestProperty(X_ANDROID_CERT_HEADER, getFingerprintHashForPackage());
+    httpURLConnection.setRequestProperty(
+        X_ANDROID_CERT_HEADER, this.firebaseApp.getOptions().getAndroidCert());
 
     // Header to denote request is retryable on the server.
     httpURLConnection.setRequestProperty(X_GOOGLE_GFE_CAN_RETRY, "yes");

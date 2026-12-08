@@ -34,6 +34,7 @@ package com.google.firebase {
 
   public final class FirebaseOptions {
     method public static com.google.firebase.FirebaseOptions? fromResource(android.content.Context);
+    method public String? getAndroidCert();
     method public String getApiKey();
     method public String getApplicationId();
     method public String? getDatabaseUrl();
@@ -46,6 +47,7 @@ package com.google.firebase {
     ctor public FirebaseOptions.Builder();
     ctor public FirebaseOptions.Builder(com.google.firebase.FirebaseOptions);
     method public com.google.firebase.FirebaseOptions build();
+    method public com.google.firebase.FirebaseOptions.Builder setAndroidCert(String?);
     method public com.google.firebase.FirebaseOptions.Builder setApiKey(String);
     method public com.google.firebase.FirebaseOptions.Builder setApplicationId(String);
     method public com.google.firebase.FirebaseOptions.Builder setDatabaseUrl(String?);
@@ -96,4 +98,3 @@ package com.google.firebase.provider {
   }
 
 }
-

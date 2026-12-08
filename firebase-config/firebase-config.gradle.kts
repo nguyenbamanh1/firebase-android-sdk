@@ -73,11 +73,9 @@ dependencies {
     exclude(group = "com.google.firebase", module = "firebase-common")
     exclude(group = "com.google.firebase", module = "firebase-components")
   }
-  api(libs.firebase.common)
+  api(project(":firebase-common"))
   api(libs.firebase.components)
-  api("com.google.firebase:firebase-installations:20.0.0") {
-    exclude(group = "com.google.firebase", module = "firebase-common-ktx")
-  }
+  api(project(":firebase-installations"))
 
   // Kotlin & Android
   implementation(libs.kotlin.stdlib)
